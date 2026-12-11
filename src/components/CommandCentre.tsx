@@ -2,6 +2,7 @@ import {
   Activity,
   AlertOctagon,
   AlertTriangle,
+  Antenna,
   ArrowRight,
   Bluetooth,
   CheckCircle2,
@@ -9,8 +10,11 @@ import {
   Cloud,
   CloudOff,
   FilePlus2,
+  Headset,
   History,
   Info,
+  LifeBuoy,
+  Map as MapIcon,
   MapPin,
   Radio,
   RefreshCw,
@@ -20,6 +24,7 @@ import {
 import { useI18n } from '../i18n/useI18n';
 import type { ConnectivityState } from '../services/connectivity';
 import type { SyncRunSummary } from '../services/syncEngine';
+import type { RescueTeam } from '../types/controlRoom';
 import type { IncidentReport } from '../types/incident';
 import type { PriorityLevel } from '../types/priority';
 import type { ActivityEvent } from '../types/timeline';
@@ -30,6 +35,8 @@ interface CommandCentreProps {
   reports: IncidentReport[];
   events: ActivityEvent[];
   relayPacketCount: number;
+  hamMessageCount: number;
+  rescueTeams: RescueTeam[];
   loading: boolean;
   connectivity: ConnectivityState;
   supabaseConfigured: boolean;
@@ -37,7 +44,9 @@ interface CommandCentreProps {
   isSyncRunning: boolean;
   onSyncNow: () => void;
   onToggleSimulatedOffline: () => void;
-  onNavigateTab: (tab: 'sos' | 'mesh' | 'report' | 'queue' | 'timeline') => void;
+  onNavigateTab: (
+    tab: 'sos' | 'map' | 'control' | 'ham' | 'safety' | 'mesh' | 'report' | 'queue' | 'timeline',
+  ) => void;
   onInspectTimeline: (uuid: string) => void;
 }
 
@@ -45,6 +54,8 @@ export function CommandCentre({
   reports,
   events,
   relayPacketCount,
+  hamMessageCount,
+  rescueTeams,
   loading,
   connectivity,
   supabaseConfigured,
@@ -56,6 +67,10 @@ export function CommandCentre({
   onInspectTimeline,
 }: CommandCentreProps) {
   const { t } = useI18n();
+
+  const availableTeams = rescueTeams.filter((tm) => tm.status === 'available').length;
+  const onWayTeams = rescueTeams.filter((tm) => tm.status === 'on_the_way').length;
+  const busyTeams = rescueTeams.filter((tm) => tm.status === 'busy').length;
 
   if (loading) {
     return (
@@ -384,6 +399,73 @@ export function CommandCentre({
           </div>
         </section>
       </div>
+
+      {/* Field Operations Quick Launch Strip: Map, Control Room, HAM Radio, Survival Safety */}
+      <section aria-label="Field operations modules" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <button
+          type="button"
+          onClick={() => onNavigateTab('map')}
+          className="glass-panel flex flex-col justify-between rounded-2xl p-4 text-left transition hover:border-cyan-400/50"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-cyan-300">
+              Emergency Map
+            </span>
+            <MapIcon className="h-4 w-4 text-cyan-400" />
+          </div>
+          <p className="mt-2 text-xs text-slate-300">
+            Live GPS markers, shelters, hazards, distance &amp; active dispatch routes.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigateTab('control')}
+          className="glass-panel flex flex-col justify-between rounded-2xl p-4 text-left transition hover:border-emerald-400/50"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+              Control Room &amp; Teams
+            </span>
+            <Headset className="h-4 w-4 text-emerald-400" />
+          </div>
+          <p className="mt-2 font-mono text-xs text-slate-200">
+            {availableTeams} Available · {onWayTeams} On Way · {busyTeams} Busy
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigateTab('ham')}
+          className="glass-panel flex flex-col justify-between rounded-2xl p-4 text-left transition hover:border-amber-400/50"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+              HAM Radio Transceiver
+            </span>
+            <Antenna className="h-4 w-4 text-amber-400" />
+          </div>
+          <p className="mt-2 text-xs text-slate-300">
+            VHF/HF presets, CW Morse SOS beacon, APRS packets ({hamMessageCount} logs).
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigateTab('safety')}
+          className="glass-panel flex flex-col justify-between rounded-2xl p-4 text-left transition hover:border-rose-400/50"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-rose-300">
+              Survival Precautions
+            </span>
+            <LifeBuoy className="h-4 w-4 text-rose-400" />
+          </div>
+          <p className="mt-2 text-xs text-slate-300">
+            Offline disaster DOs &amp; DON&apos;Ts, 60-sec actions &amp; voice readback.
+          </p>
+        </button>
+      </section>
 
       {/* Priority Watchlist & Recent Activity */}
       <div className="grid gap-6 lg:grid-cols-12">

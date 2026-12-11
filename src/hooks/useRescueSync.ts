@@ -5,9 +5,17 @@ import {
   connectivityMonitor,
   type ConnectivityState,
 } from '../services/connectivity';
+import { ensureSeededRescueTeams } from '../services/controlRoomService';
 import { getOrCreateDeviceActorId } from '../services/incidentService';
+import { ensureSeededMapMarkers } from '../services/mapService';
 import { SupabaseRemoteTransport } from '../services/supabaseClient';
 import { SyncEngine, type SyncRunSummary } from '../services/syncEngine';
+import type {
+  ControlRoomDirective,
+  MapMarker,
+  RescueTeam,
+} from '../types/controlRoom';
+import type { HamMessage } from '../types/hamRadio';
 import type { IncidentReport } from '../types/incident';
 import type { RelayPacket } from '../types/relay';
 import type { ActivityEvent } from '../types/timeline';
@@ -25,6 +33,10 @@ export function useRescueSync() {
   const [events, setEvents] = useState<ActivityEvent[]>([]);
   const [relayPackets, setRelayPackets] = useState<RelayPacket[]>([]);
   const [voiceRecordings, setVoiceRecordings] = useState<VoiceRecordingRecord[]>([]);
+  const [hamMessages, setHamMessages] = useState<HamMessage[]>([]);
+  const [rescueTeams, setRescueTeams] = useState<RescueTeam[]>([]);
+  const [controlDirectives, setControlDirectives] = useState<ControlRoomDirective[]>([]);
+  const [mapMarkers, setMapMarkers] = useState<MapMarker[]>([]);
   const [loading, setLoading] = useState(true);
   const [deviceActorId, setDeviceActorId] = useState<string>('DEV-LOCAL');
   const [connectivity, setConnectivity] = useState<ConnectivityState>(
@@ -40,6 +52,8 @@ export function useRescueSync() {
         setDeviceActorId(id);
       }
     });
+    void ensureSeededRescueTeams(defaultResqDb);
+    void ensureSeededMapMarkers(defaultResqDb);
 
     sharedSyncEngine.startAutoSync(5000);
     const unsubConn = connectivityMonitor.subscribe((state) => {
@@ -89,6 +103,46 @@ export function useRescueSync() {
       },
     });
 
+    const hamSub = liveQuery(() =>
+      defaultResqDb.hamMessages.orderBy('createdAt').reverse().toArray(),
+    ).subscribe({
+      next: (rows) => {
+        if (active) {
+          setHamMessages(rows);
+        }
+      },
+    });
+
+    const teamsSub = liveQuery(() =>
+      defaultResqDb.rescueTeams.toArray(),
+    ).subscribe({
+      next: (rows) => {
+        if (active) {
+          setRescueTeams(rows);
+        }
+      },
+    });
+
+    const directivesSub = liveQuery(() =>
+      defaultResqDb.controlDirectives.orderBy('createdAt').reverse().toArray(),
+    ).subscribe({
+      next: (rows) => {
+        if (active) {
+          setControlDirectives(rows);
+        }
+      },
+    });
+
+    const markersSub = liveQuery(() =>
+      defaultResqDb.mapMarkers.toArray(),
+    ).subscribe({
+      next: (rows) => {
+        if (active) {
+          setMapMarkers(rows);
+        }
+      },
+    });
+
     return () => {
       active = false;
       unsubConn();
@@ -96,6 +150,10 @@ export function useRescueSync() {
       eventsSub.unsubscribe();
       relaySub.unsubscribe();
       voiceSub.unsubscribe();
+      hamSub.unsubscribe();
+      teamsSub.unsubscribe();
+      directivesSub.unsubscribe();
+      markersSub.unsubscribe();
       sharedSyncEngine.stopAutoSync();
     };
   }, []);
@@ -122,6 +180,10 @@ export function useRescueSync() {
     events,
     relayPackets,
     voiceRecordings,
+    hamMessages,
+    rescueTeams,
+    controlDirectives,
+    mapMarkers,
     loading,
     deviceActorId,
     connectivity,

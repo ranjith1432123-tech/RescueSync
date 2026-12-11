@@ -1,17 +1,25 @@
 import {
+  Antenna,
   Bluetooth,
   FilePlus2,
+  Headset,
   History,
   LayoutDashboard,
+  LifeBuoy,
   ListChecks,
+  Map as MapIcon,
   Radio,
 } from 'lucide-react';
 import { useState } from 'react';
 import { ActivityTimeline } from './components/ActivityTimeline';
 import { CommandCentre } from './components/CommandCentre';
+import { ControlRoomPanel } from './components/ControlRoomPanel';
+import { EmergencyMapPanel } from './components/EmergencyMapPanel';
+import { HamRadioPanel } from './components/HamRadioPanel';
 import { IncidentList } from './components/IncidentList';
 import { ReportForm } from './components/ReportForm';
 import { RescueMeshPanel } from './components/RescueMeshPanel';
+import { SafetyGuidePanel } from './components/SafetyGuidePanel';
 import { SosPanel } from './components/SosPanel';
 import { StatusHeader } from './components/StatusHeader';
 import { ToastProvider } from './components/ui/ToastProvider';
@@ -20,7 +28,17 @@ import { useRescueSync } from './hooks/useRescueSync';
 import { I18nProvider } from './i18n/I18nContext';
 import { useI18n } from './i18n/useI18n';
 
-type ActiveTab = 'command' | 'sos' | 'mesh' | 'report' | 'queue' | 'timeline';
+type ActiveTab =
+  | 'command'
+  | 'sos'
+  | 'map'
+  | 'control'
+  | 'ham'
+  | 'safety'
+  | 'mesh'
+  | 'report'
+  | 'queue'
+  | 'timeline';
 
 function RescueSyncShell() {
   const { t } = useI18n();
@@ -31,6 +49,10 @@ function RescueSyncShell() {
     events,
     relayPackets,
     voiceRecordings,
+    hamMessages,
+    rescueTeams,
+    controlDirectives,
+    mapMarkers,
     loading,
     deviceActorId,
     connectivity,
@@ -96,6 +118,20 @@ function RescueSyncShell() {
   const navItems = [
     { id: 'command', label: t.commandTabLabel, shortLabel: 'Command', icon: LayoutDashboard },
     { id: 'sos', label: t.sosTabLabel, shortLabel: 'SOS', icon: Radio },
+    { id: 'map', label: t.mapTabLabel, shortLabel: 'Map', icon: MapIcon },
+    {
+      id: 'control',
+      label: `${t.controlRoomTabLabel} (${rescueTeams.length})`,
+      shortLabel: 'Control',
+      icon: Headset,
+    },
+    {
+      id: 'ham',
+      label: `${t.hamTabLabel} (${hamMessages.length})`,
+      shortLabel: 'HAM',
+      icon: Antenna,
+    },
+    { id: 'safety', label: t.safetyTabLabel, shortLabel: 'Safety', icon: LifeBuoy },
     {
       id: 'mesh',
       label: `${t.meshTabLabel} (${relayPackets.length})`,
@@ -164,7 +200,13 @@ function RescueSyncShell() {
                       ? 'border-rose-500/50 bg-rose-500/20 text-rose-100'
                       : tab.id === 'mesh'
                         ? 'border-violet-400/50 bg-violet-500/20 text-violet-100'
-                        : 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200'
+                        : tab.id === 'ham'
+                          ? 'border-amber-400/50 bg-amber-500/20 text-amber-100'
+                          : tab.id === 'control'
+                            ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-100'
+                            : tab.id === 'safety'
+                              ? 'border-rose-400/50 bg-rose-500/15 text-rose-100'
+                              : 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200'
                     : 'border-transparent text-slate-400 hover:border-slate-700 hover:bg-slate-900/70 hover:text-slate-100'
                 }`}
               >
@@ -183,6 +225,8 @@ function RescueSyncShell() {
             reports={reports}
             events={events}
             relayPacketCount={relayPackets.length}
+            hamMessageCount={hamMessages.length}
+            rescueTeams={rescueTeams}
             loading={loading}
             connectivity={connectivity}
             supabaseConfigured={supabaseConfigured}
@@ -205,6 +249,39 @@ function RescueSyncShell() {
             onInspectTimeline={handleInspectTimeline}
           />
         )}
+
+        {activeTab === 'map' && (
+          <EmergencyMapPanel
+            db={db}
+            reports={reports}
+            rescueTeams={rescueTeams}
+            mapMarkers={mapMarkers}
+            onInspectTimeline={handleInspectTimeline}
+            onGoToControlRoom={() => setActiveTab('control')}
+          />
+        )}
+
+        {activeTab === 'control' && (
+          <ControlRoomPanel
+            db={db}
+            deviceActorId={deviceActorId}
+            reports={reports}
+            rescueTeams={rescueTeams}
+            directives={controlDirectives}
+            onInspectTimeline={handleInspectTimeline}
+          />
+        )}
+
+        {activeTab === 'ham' && (
+          <HamRadioPanel
+            db={db}
+            deviceActorId={deviceActorId}
+            reports={reports}
+            hamMessages={hamMessages}
+          />
+        )}
+
+        {activeTab === 'safety' && <SafetyGuidePanel reports={reports} />}
 
         {activeTab === 'mesh' && (
           <RescueMeshPanel
@@ -243,7 +320,7 @@ function RescueSyncShell() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-slate-800 bg-[#070d1b]/95 px-1 py-1.5 backdrop-blur-md sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex gap-1 overflow-x-auto border-t border-slate-800 bg-[#070d1b]/95 px-2 py-1.5 backdrop-blur-md sm:hidden"
       >
         {navItems.map((tab) => {
           const Icon = tab.icon;
@@ -253,7 +330,7 @@ function RescueSyncShell() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[10px] font-semibold focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none ${
+              className={`flex min-w-[58px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-1.5 py-1 text-[10px] font-semibold focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none ${
                 active
                   ? tab.id === 'sos'
                     ? 'text-rose-400'

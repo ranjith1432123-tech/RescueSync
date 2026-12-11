@@ -1,4 +1,10 @@
 import Dexie, { type Table } from 'dexie';
+import type {
+  ControlRoomDirective,
+  MapMarker,
+  RescueTeam,
+} from '../types/controlRoom';
+import type { HamMessage } from '../types/hamRadio';
 import type { IncidentReport } from '../types/incident';
 import type { RelayPacket } from '../types/relay';
 import type { ActivityEvent } from '../types/timeline';
@@ -38,6 +44,10 @@ export class ResqDatabase extends Dexie {
   syncMeta!: Table<SyncMetaRecord, string>;
   relayPackets!: Table<RelayPacket, string>;
   voiceRecordings!: Table<VoiceRecordingRecord, string>;
+  hamMessages!: Table<HamMessage, string>;
+  rescueTeams!: Table<RescueTeam, string>;
+  controlDirectives!: Table<ControlRoomDirective, string>;
+  mapMarkers!: Table<MapMarker, string>;
 
   constructor(dbName: string = 'resq_sync_db') {
     super(dbName);
@@ -52,6 +62,17 @@ export class ResqDatabase extends Dexie {
       syncMeta: '&key',
       relayPackets: '&messageId, incidentUuid, status, currentNodeId, createdAt, expiresAt',
       voiceRecordings: '&id, incidentUuid, createdAt, uploadStatus',
+    });
+    this.version(3).stores({
+      reports: '&uuid, sosId, syncStatus, createdAt, isSos, category, nextRetryAt',
+      activityEvents: '&id, incidentUuid, eventType, timestamp',
+      syncMeta: '&key',
+      relayPackets: '&messageId, incidentUuid, status, currentNodeId, createdAt, expiresAt',
+      voiceRecordings: '&id, incidentUuid, createdAt, uploadStatus',
+      hamMessages: '&id, direction, band, priority, linkedIncidentUuid, createdAt',
+      rescueTeams: '&id, callsign, specialty, status, assignedIncidentUuid, updatedAt',
+      controlDirectives: '&id, severity, createdAt',
+      mapMarkers: '&id, kind, createdAt',
     });
   }
 }

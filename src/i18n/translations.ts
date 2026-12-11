@@ -17,6 +17,10 @@ export interface TranslationBundle {
   commandTabLabel: string;
   meshTabLabel: string;
   sosTabLabel: string;
+  mapTabLabel: string;
+  controlRoomTabLabel: string;
+  hamTabLabel: string;
+  safetyTabLabel: string;
   reportTabLabel: string;
   queueTabLabel: string;
   timelineTabLabel: string;
@@ -77,6 +81,10 @@ const en: TranslationBundle = {
   commandTabLabel: 'Command Centre',
   meshTabLabel: 'RescueMesh Relay',
   sosTabLabel: 'Emergency SOS',
+  mapTabLabel: 'Emergency Map',
+  controlRoomTabLabel: 'Control Room & Teams',
+  hamTabLabel: 'HAM Radio',
+  safetyTabLabel: 'Survival Safety',
   reportTabLabel: 'Incident Report',
   queueTabLabel: 'Offline Queue & Triage',
   timelineTabLabel: 'Activity Timeline',
@@ -156,6 +164,10 @@ const kn: TranslationBundle = {
   commandTabLabel: 'ಕಮಾಂಡ್ ಸೆಂಟರ್',
   meshTabLabel: 'ರೆಸ್ಕ್ಯೂಮೆಶ್ ರಿಲೇ',
   sosTabLabel: 'ತುರ್ತು SOS',
+  mapTabLabel: 'ತುರ್ತು ನಕ್ಷೆ',
+  controlRoomTabLabel: 'ನಿಯಂತ್ರಣ ಕೊಠಡಿ ಮತ್ತು ತಂಡಗಳು',
+  hamTabLabel: 'ಹ್ಯಾಮ್ ರೇಡಿಯೋ',
+  safetyTabLabel: 'ಜೀವ ರಕ್ಷಣಾ ಮಾರ್ಗದರ್ಶಿ',
   reportTabLabel: 'ಘಟನೆ ವರದಿ',
   queueTabLabel: 'ಆಫ್‌ಲೈನ್ ಸರದಿ ಮತ್ತು ಆದ್ಯತೆ',
   timelineTabLabel: 'ಚಟುವಟಿಕೆ ಟೈಮ್‌ಲೈನ್',
@@ -224,6 +236,10 @@ const hi: TranslationBundle = {
   commandTabLabel: 'कमांड सेंटर',
   meshTabLabel: 'रेस्क्यूमेश रिले',
   sosTabLabel: 'आपातकालीन SOS',
+  mapTabLabel: 'आपातकालीन मानचित्र',
+  controlRoomTabLabel: 'कंट्रोल रूम और टीमें',
+  hamTabLabel: 'हॅम रेडियो (HAM)',
+  safetyTabLabel: 'जीवन रक्षा सुरक्षा',
   reportTabLabel: 'घटना रिपोर्ट',
   queueTabLabel: 'ऑफ़लाइन कतार और प्राथमिकता',
   timelineTabLabel: 'गतिविधि समयरेखा',
@@ -292,6 +308,10 @@ const ta: TranslationBundle = {
   commandTabLabel: 'கட்டளை மையம்',
   meshTabLabel: 'RescueMesh ரிலே',
   sosTabLabel: 'அவசர SOS',
+  mapTabLabel: 'அவசர வரைபடம்',
+  controlRoomTabLabel: 'கட்டுப்பாட்டு அறை & குழுக்கள்',
+  hamTabLabel: 'HAM ரேடியோ',
+  safetyTabLabel: 'உயிர் காக்கும் பாதுகாப்பு',
   reportTabLabel: 'சம்பவ அறிக்கை',
   queueTabLabel: 'ஆஃப்லைன் வரிசை & முன்னுரிமை',
   timelineTabLabel: 'செயல்பாட்டு காலவரிசை',
@@ -346,6 +366,10 @@ const te: TranslationBundle = {
   commandTabLabel: 'కమాండ్ సెంటర్',
   meshTabLabel: 'RescueMesh రిలే',
   sosTabLabel: 'అత్యవసర SOS',
+  mapTabLabel: 'అత్యవసర మ్యాప్',
+  controlRoomTabLabel: 'కంట్రోల్ రూమ్ & బృందాలు',
+  hamTabLabel: 'HAM రేడియో',
+  safetyTabLabel: 'ప్రాణ రక్షణ జాగ్రత్తలు',
   reportTabLabel: 'ఘటన నివేదిక',
   queueTabLabel: 'ఆఫ్‌లైన్ క్యూ & ప్రాధాన్యత',
   timelineTabLabel: 'కార్యకలాప కాలక్రమం',
@@ -399,6 +423,10 @@ const ml: TranslationBundle = {
   commandTabLabel: 'കമാൻഡ് സെന്റർ',
   meshTabLabel: 'RescueMesh റിലേ',
   sosTabLabel: 'അടിയന്തര SOS',
+  mapTabLabel: 'അടിയന്തര മാപ്പ്',
+  controlRoomTabLabel: 'കൺട്രോൾ റൂം & ടീമുകൾ',
+  hamTabLabel: 'HAM റേഡിയോ',
+  safetyTabLabel: 'ജീവൻരക്ഷാ സുരക്ഷ',
   reportTabLabel: 'സംഭവ റിപ്പോർട്ട്',
   queueTabLabel: 'ഓഫ്‌ലൈൻ ക്യൂ & മുൻഗണന',
   timelineTabLabel: 'പ്രവർത്തന ടൈംലൈൻ',

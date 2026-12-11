@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ResqDatabase } from '../db/resqDb';
 import {
   getSpeechLangTag,
+  getVoiceLanguageOption,
   linkVoiceRecordingsToIncident,
   saveVoiceRecordingLocally,
+  VOICE_SPEECH_LANGUAGES,
 } from '../services/voiceService';
 import { SUPPORTED_LOCALES } from '../types/i18n';
 
@@ -25,9 +27,12 @@ afterEach(async () => {
 });
 
 describe('Multilingual Voice Typing & Offline Audio Storage', () => {
-  it('maps all 6 supported RescueSync languages to valid BCP-47 speech tags', () => {
+  it('maps all 6 supported RescueSync languages to valid BCP-47 speech tags and provides expanded multilingual voice options', () => {
     const tags = SUPPORTED_LOCALES.map((l) => getSpeechLangTag(l.code));
     expect(tags).toEqual(['en-IN', 'kn-IN', 'hi-IN', 'ta-IN', 'te-IN', 'ml-IN']);
+    expect(VOICE_SPEECH_LANGUAGES.length).toBeGreaterThanOrEqual(16);
+    expect(getVoiceLanguageOption('mr-IN').label).toBe('Marathi');
+    expect(getVoiceLanguageOption('kn-IN').emergencyPhrases.length).toBeGreaterThan(0);
   });
 
   it('saves offline audio blobs in IndexedDB and links them to an incident UUID', async () => {
